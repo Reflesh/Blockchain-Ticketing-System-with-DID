@@ -16,7 +16,7 @@
 <body>
 
 <div class="card" id="loginBox">
-    <h2>🎫 스마트 티켓 회원가입</h2>
+    <h2>스마트 티켓 회원가입</h2>
     <p style="font-size: 13px; color: gray;">가입 시 자동으로 블록체인 지갑이 생성됩니다.</p>
     <input type="text" id="username" placeholder="아이디 입력 (예: pknu_student)">
     <input type="password" id="password" placeholder="비밀번호 입력">
@@ -25,7 +25,7 @@
 </div>
 
 <div class="card hidden" id="ticketBox">
-    <h2>🎸 2026 PKNU 콘서트 예매</h2>
+    <h2>2026 PKNU 콘서트 예매</h2>
     <p id="welcomeMsg" style="font-weight: bold; color: #8247E5;"></p>
     <p style="font-size: 12px; color: gray;">동반인 지갑 주소를 입력하세요 (선택사항, 쉼표로 구분)</p>
     <input type="text" id="companions" placeholder="ex) 0x111..., 0x222...">
@@ -34,7 +34,6 @@
 </div>
 
 <script>
-    // 현재 접속한 유저의 아이디를 임시 저장하는 공간
     let currentUser = ""; 
 
     async function signUp() {
@@ -51,8 +50,7 @@
             const data = await response.json();
             
             if(response.ok) {
-                // 가입 성공! 화면 전환
-                currentUser = data.username; // 아이디 기억하기
+                currentUser = data.username;
                 document.getElementById('loginBox').classList.add('hidden');
                 document.getElementById('ticketBox').classList.remove('hidden');
                 document.getElementById('welcomeMsg').innerText = `${currentUser}님, 환영합니다!`;
@@ -65,7 +63,6 @@
     }
 
     async function buyTicket() {
-        // 복잡한 지갑 주소 대신, 방금 기억해둔 아이디(currentUser)만 서버로 보냅니다!
         const compInput = document.getElementById('companions').value;
         const compList = compInput ? compInput.split(',').map(s => s.trim()) : [];
         const statusDiv = document.getElementById('status');
@@ -76,7 +73,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ 
-                username: currentUser,  // 프론트엔드가 아이디를 알아서 넣어줍니다.
+                username: currentUser,
                 companions: compList 
             })
         });
@@ -84,12 +81,12 @@
 
         if(response.ok) {
             statusDiv.innerHTML = `
-                <span style="color: green; font-weight: bold;">✅ 예매 완료!</span><br>
+                <span style="color: green; font-weight: bold;">예매 완료!</span><br>
                 당신의 지갑: <br><span style="font-size: 11px; color: gray;">${data.buyer_wallet}</span><br><br>
-                <a href="https://polygonscan.com/tx/${data.transaction_hash}" target="_blank" style="color: #8247E5; font-weight: bold; text-decoration: none;">🔍 블록체인 영수증(해시) 확인하기</a>
+                <a href="https://polygonscan.com/tx/${data.transaction_hash}" target="_blank" style="color: #8247E5; font-weight: bold; text-decoration: none;">블록체인 영수증(해시) 확인하기</a>
             `;
         } else {
-            statusDiv.innerHTML = `<span style="color: red;">❌ 오류: ${data.detail}</span>`;
+            statusDiv.innerHTML = `<span style="color: red;">오류: ${data.detail}</span>`;
         }
     }
 </script>

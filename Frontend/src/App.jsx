@@ -96,7 +96,6 @@ function getTicketTransferLabel(item, currentUserWallet) {
   return ''
 }
 
-// 🎟️ 양도 가능 여부: 발행 완료 + 미양도 + 본인 소유인 티켓만 양도 가능
 function isTransferable(item, currentUserWallet) {
   return (
     item?.ticket_status === 'minted' &&
@@ -213,7 +212,6 @@ function App() {
   const [mobileDevices, setMobileDevices] = useState([])
   const [isPairingCreating, setIsPairingCreating] = useState(false)
 
-  // 🎟️ 티켓 양도 관련 상태 (닉네임 입력 추가)
   const [transferModalBooking, setTransferModalBooking] = useState(null)
   const [selectedTransferItem, setSelectedTransferItem] = useState(null)
   const [companionUsername, setCompanionUsername] = useState('')
@@ -1002,7 +1000,6 @@ function App() {
     })
   }
 
-  // 🚀 예매(결제): 동반인 정보 없이 좌석만 담아서 넘기도록 수정
   const handlePayment = async () => {
     if (selectedSeats.length === 0) {
       alert('좌석을 먼저 선택해주세요!')
@@ -1071,13 +1068,13 @@ function App() {
         return;
       }
 
-      alert('💳 오프체인 원화 결제가 정상 완료되었습니다!\n이어서 티켓 위조 방지 블록체인 등록을 위한 암호학적 전자서명을 진행합니다.');
+      alert('오프체인 원화 결제가 정상 완료되었습니다!\n이어서 티켓 위조 방지 블록체인 등록을 위한 암호학적 전자서명을 진행합니다.');
 
       if (responsePay.paymentId !== paymentId) {
         throw new Error('결제 응답의 결제 ID가 좌석 선점 정보와 일치하지 않습니다.');
       }
 
-      alert('🔒 결제와 전자서명 확인이 완료되었습니다.\n서버 가스비 대납 민팅을 요청합니다. 잠시만 기다려 주세요...');
+      alert('결제와 전자서명 확인이 완료되었습니다.\n서버 가스비 대납 민팅을 요청합니다. 잠시만 기다려 주세요...');
 
       const responseBack = await axios.post(`${TICKET_API_URL}/buy-tickets`, {
         username: currentUser.walletAddress,
@@ -1088,7 +1085,7 @@ function App() {
       if (responseBack.data?.status === 'pending') {
         alert(`⏳ 결제와 좌석 확정은 완료되었으며 블록체인 발급을 확인 중입니다.\n마이페이지에서 잠시 후 상태를 확인해주세요.\n\n[Transaction Hash]\n${responseBack.data.transaction_hash}`);
       } else {
-        alert(`🎉 예매 완료 및 스마트 위변조 방지 NFT 티켓이 지갑으로 안전하게 발급되었습니다!\n\n[Transaction Hash]\n${responseBack.data.transaction_hash}`);
+        alert(`예매 완료 및 스마트 위변조 방지 NFT 티켓이 지갑으로 안전하게 발급되었습니다!\n\n[Transaction Hash]\n${responseBack.data.transaction_hash}`);
       }
 
       setSelectedSeats([]);
@@ -1105,7 +1102,6 @@ function App() {
     }
   }
 
-  // 🎟️ 티켓 양도 모달 열기 (본인 소유 티켓만 표시)
   const openTransferModal = (booking) => {
     const transferable = (booking.items || []).filter(item => isTransferable(item, currentUser.walletAddress))
     if (transferable.length === 0) {
@@ -1124,7 +1120,7 @@ function App() {
     setIsTransferring(false)
   }
 
-  // 🎟️ EIP-712 사용자 서명 후 서버가 Polygon 가스비를 대납해 양도
+  // 소유자가 EIP-712 메시지에 서명하고 서버가 가스비를 부담한다.
   const handleTransferTicket = async () => {
     if (!selectedTransferItem) {
       alert('양도할 티켓을 선택해주세요.')
@@ -1143,7 +1139,7 @@ function App() {
 
     const confirmMsg =
       `[${selectedTransferItem.seat_code}] 좌석 티켓을 '${targetNickname}' 님에게 양도합니다.\n\n` +
-      `⚠️ 양도는 1회만 가능하며, 양도 후에는 되돌릴 수 없습니다.\n계속하시겠습니까?`
+      `양도는 1회만 가능하며, 양도 후에는 되돌릴 수 없습니다.\n계속하시겠습니까?`
     if (!window.confirm(confirmMsg)) return
 
     setIsTransferring(true)
@@ -1186,7 +1182,7 @@ function App() {
         return
       }
       alert(
-        `🎉 티켓이 ${targetNickname} 님에게 성공적으로 양도되었습니다!\n\n` +
+        `티켓이 ${targetNickname} 님에게 성공적으로 양도되었습니다!\n\n` +
         `[Transaction Hash]\n${response.data.transaction_hash}`
       )
       closeTransferModal()
@@ -1265,12 +1261,18 @@ function App() {
   return (
     <div className="app-container">
       <nav className="navbar">
-        <h1 className="logo" onClick={goToMain}>🎫 TicketPro</h1>
+        <h1 className="logo" onClick={goToMain}>
+          <svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 5h16a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6V7a2 2 0 0 1 2-2Z" />
+            <path d="M15 5v2m0 4v2m0 4v2" />
+          </svg>
+          TicketPro
+        </h1>
         <div className="search-wrapper">
           <input type="text" placeholder="어떤 공연을 찾으시나요?" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} onKeyDown={handleSearch} />
         </div>
         <div className="nav-menus">
-          <span onClick={goToAppGuide}>📱 앱 안내</span>
+          <span onClick={goToAppGuide}>앱 안내</span>
           {currentUser ? (
             <>
               <span className="welcome-text" style={{ marginRight: '15px', fontWeight: 'bold' }}>{currentUser.username}님</span>
@@ -1286,7 +1288,7 @@ function App() {
       <div className="content-area">
         {currentPage === 'main' && (
           <div className="main-page-wrapper">
-            <h2 className="section-title">🔥 공연 예정</h2>
+            <h2 className="section-title">공연 예정</h2>
             <div className="carousel-container">
               {slideIndex > 0 && <button className="carousel-arrow left" onClick={handlePrevSlide}>◀</button>}
               <div className="carousel-track-wrapper">
@@ -1351,7 +1353,10 @@ function App() {
                 <p style={{ color: '#666', fontSize: '13px', marginBottom: '15px' }}>발급받은 키 파일을 클릭하거나 드래그하여 업로드하세요.</p>
                 <div className={`file-upload-box ${isDragging ? 'dragging' : ''}`} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
                   <label htmlFor="keystore-upload" className="file-upload-label">
-                    <span className="folder-icon">{isDragging ? '📥' : '📁'}</span>
+                    <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" />
+                      <path d={isDragging ? 'M12 3v13m-5-5 5 5 5-5' : 'M12 16V3M7 8l5-5 5 5'} />
+                    </svg>
                     {keystoreFile ? <span className="file-name">{keystoreFile.name} (선택됨)</span> : <span className="file-placeholder">{isDragging ? '파일을 여기에 놓아주세요!' : '여기를 클릭하거나 파일을 드래그하세요 (.json)'}</span>}
                   </label>
                   <input id="keystore-upload" type="file" accept=".json" onChange={(e) => setKeystoreFile(e.target.files[0])} style={{ display: 'none' }} />
@@ -1383,7 +1388,7 @@ function App() {
                 {didStep === 0 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <button onClick={() => { setDidIssuanceMode('legacy'); setDidStep(1); }} className="did-signup-btn">
-                      🎓 학생 인증서 발급 받기
+                      학생 인증서 발급 받기
                     </button>
                   </div>
                 )}
@@ -1513,11 +1518,11 @@ function App() {
               <div className="admin-dashboard-wrapper">
                 <aside className="admin-sidebar">
                   <h3>관리자 메뉴</h3>
-	                  <button className={adminTab === 'dashboard' ? 'active' : ''} onClick={() => setAdminTab('dashboard')}>📊 통계 대시보드</button>
-	                  <button className={adminTab === 'events' ? 'active' : ''} onClick={() => setAdminTab('events')}>📅 공연 관리</button>
-	                  <button className={adminTab === 'sessions' ? 'active' : ''} onClick={() => setAdminTab('sessions')}>🕒 회차 관리</button>
-	                  <button className={adminTab === 'seats' ? 'active' : ''} onClick={() => setAdminTab('seats')}>💺 좌석 관리</button>
-	                  <button onClick={goToMain}>🚪 나가기</button>
+	                  <button className={adminTab === 'dashboard' ? 'active' : ''} onClick={() => setAdminTab('dashboard')}>통계 대시보드</button>
+	                  <button className={adminTab === 'events' ? 'active' : ''} onClick={() => setAdminTab('events')}>공연 관리</button>
+	                  <button className={adminTab === 'sessions' ? 'active' : ''} onClick={() => setAdminTab('sessions')}>회차 관리</button>
+	                  <button className={adminTab === 'seats' ? 'active' : ''} onClick={() => setAdminTab('seats')}>좌석 관리</button>
+	                  <button onClick={goToMain}>나가기</button>
                 </aside>
                 <main className="admin-main-content">
                   {adminTab === 'dashboard' && (
@@ -1988,12 +1993,12 @@ function App() {
           <div className="mypage-wrapper">
             <button className="icon-back-btn" onClick={handleGoBack}>⬅</button>
             <div className="mypage-container">
-              <h2 className="mypage-title">마이페이지 👤</h2>
+              <h2 className="mypage-title">마이페이지</h2>
               <CredentialSummary key={currentUser.walletAddress} token={userToken} account={currentUser.walletAddress} />
               <section className="mobile-pairing-panel">
                 <div className="mobile-pairing-heading">
                   <div>
-                    <h3>📱 모바일 앱 연결</h3>
+                    <h3>모바일 앱 연결</h3>
                     <p>PC에서 로그인한 계정을 앱의 새 Wallet과 연결합니다. PC 키 파일은 전송되지 않습니다.</p>
                   </div>
                   <button
@@ -2027,10 +2032,10 @@ function App() {
                       </>
                     )}
                     {mobilePairingStatus === 'completed' && (
-                      <div className="mobile-pairing-result success">✅ 모바일 VC 발급과 앱 로그인이 완료됐습니다.</div>
+                      <div className="mobile-pairing-result success">모바일 VC 발급과 앱 로그인이 완료됐습니다.</div>
                     )}
                     {mobilePairingStatus === 'expired' && (
-                      <div className="mobile-pairing-result">⏱️ QR이 만료됐습니다. 새 QR을 발급해주세요.</div>
+                      <div className="mobile-pairing-result">QR이 만료됐습니다. 새 QR을 발급해주세요.</div>
                     )}
                     {mobilePairingStatus === 'error' && (
                       <div className="mobile-pairing-result error">연결 상태를 확인하지 못했습니다. 다시 발급해주세요.</div>
@@ -2117,7 +2122,7 @@ function App() {
                                       {item.seat_code}
                                       {getTicketTransferLabel(item, currentUser.walletAddress) && ` (${getTicketTransferLabel(item, currentUser.walletAddress)})`}
                                       {item.ticket_status === 'used' && getTicketTransferLabel(item, currentUser.walletAddress) !== '양도 완료' && ' (입장 완료)'}
-                                      {isTransferable(item, currentUser.walletAddress) && ' 🎁 (양도 가능)'}
+                                      {isTransferable(item, currentUser.walletAddress) && ' (양도 가능)'}
                                     </span>
                                   ))
                                 ) : (
@@ -2129,7 +2134,7 @@ function App() {
                             <p style={{ fontSize: '11px', color: '#999', wordBreak: 'break-all' }}><strong>TX:</strong> {ticket.txHash}</p>
                             {transferableItems.length > 0 && (
                               <button className="transfer-btn" onClick={() => openTransferModal(ticket)}>
-                                🎁 동반인에게 티켓 양도 ({transferableItems.length})
+                                동반인에게 티켓 양도 ({transferableItems.length})
                               </button>
                             )}
                           </div>
@@ -2151,7 +2156,7 @@ function App() {
                     {wishTickets.map((ticket) => (
                       <div key={ticket.id} className="ticket-card" onClick={() => goToDetail(ticket)}>
                         <img src={ticket.image} alt={ticket.name} onError={handleImageError} />
-                        <button className="remove-wish-btn" onClick={(e) => handleRemoveWish(e, ticket.id)}>❌</button>
+                        <button className="remove-wish-btn" aria-label="찜 목록에서 삭제" onClick={(e) => handleRemoveWish(e, ticket.id)}>×</button>
                         <div className="info">
                           <h4>{ticket.name}</h4>
                           <p>{ticket.time}</p>
@@ -2169,10 +2174,9 @@ function App() {
           <div className="appguide-wrapper">
             <button className="icon-back-btn" onClick={handleGoBack}>⬅</button>
             <div className="appguide-container">
-              <h2 className="appguide-main-title">📱 TicketPro 모바일 앱 안내</h2>
+              <h2 className="appguide-main-title">TicketPro 모바일 앱 안내</h2>
               <p className="appguide-subtitle">블록체인 기반 NFT 티켓을 모바일에서도 편리하게 이용하세요.</p>
 
-              {/* ── 앱 다운로드 ── */}
               <section className="appguide-section">
                 <h3 className="appguide-section-title">앱 다운로드</h3>
                 <div className="appguide-download-box">
@@ -2183,14 +2187,12 @@ function App() {
                   </div>
                   <div className="appguide-download-info">
                     <a className="appguide-store-badge" href="https://ticketpro.duckdns.org/downloads/">
-                      <span>🤖</span>
                       <div>
                         <p className="appguide-store-label">Android · 사용자</p>
                         <p className="appguide-store-name">TicketPro 다운로드</p>
                       </div>
                     </a>
                     <a className="appguide-store-badge" href="https://ticketpro.duckdns.org/downloads/ticketpro-admin-v2.apk" download>
-                      <span>📷</span>
                       <div>
                         <p className="appguide-store-label">Android · 관리자</p>
                         <p className="appguide-store-name">검증 앱 다운로드</p>
@@ -2201,7 +2203,6 @@ function App() {
                 </div>
               </section>
 
-              {/* ── 모바일 로그인 방법 ── */}
               <section className="appguide-section">
                 <h3 className="appguide-section-title">모바일 앱 로그인 방법</h3>
                 <p className="appguide-notice-text">
@@ -2239,7 +2240,7 @@ function App() {
                   </div>
                 </div>
                 <div className="appguide-tip">
-                  💡 <strong>Tip:</strong> QR이 완료되기 전에는 타인이 스캔하지 않도록 관리하세요. 분실한 기기는 웹 마이페이지에서 즉시 연결 해제할 수 있습니다.
+                  <strong>주의</strong> 연결이 끝날 때까지 다른 사람이 QR 코드를 스캔하지 않도록 해주세요. 분실한 기기는 웹 마이페이지에서 즉시 연결 해제할 수 있습니다.
                 </div>
               </section>
 

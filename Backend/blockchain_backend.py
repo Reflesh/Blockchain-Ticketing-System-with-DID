@@ -30,9 +30,6 @@ except ImportError:
     from auth_routes import install_gateway_routes
     from process_lock import process_lock
 
-# =================================================================
-# 1. 환경 변수 및 Web3 초기 세팅
-# =================================================================
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 ENV_PATH = os.path.join(BASE_DIR, ".env")
 
@@ -58,28 +55,28 @@ ADMIN_TOKEN_TTL_SECONDS = int(os.getenv("ADMIN_TOKEN_TTL_SECONDS", "7200"))
 EXPECTED_CHAIN_ID = int(os.getenv("CHAIN_ID", "137"))
 
 if not RPC_URL or not PRIVATE_KEY or not CONTRACT_ADDRESS:
-    raise Exception("❌ .env 파일에서 블록체인 정보를 불러오지 못했습니다. 변수명이나 파일 위치를 확인하세요.")
+    raise Exception(".env 파일에서 블록체인 정보를 불러오지 못했습니다. 변수명이나 파일 위치를 확인하세요.")
 
 if not DATABASE_URL:
-    raise Exception("❌ .env 파일에서 DATABASE_URL을 불러오지 못했습니다. RDS PostgreSQL 연결 정보를 확인하세요.")
+    raise Exception(".env 파일에서 DATABASE_URL을 불러오지 못했습니다. RDS PostgreSQL 연결 정보를 확인하세요.")
 
 if not ADMIN_TOKEN_SECRET:
-    raise Exception("❌ .env 파일에서 ADMIN_TOKEN_SECRET을 불러오지 못했습니다. 관리자 토큰 서명 키를 확인하세요.")
+    raise Exception(".env 파일에서 ADMIN_TOKEN_SECRET을 불러오지 못했습니다. 관리자 토큰 서명 키를 확인하세요.")
 
 web3 = Web3(Web3.HTTPProvider(RPC_URL, request_kwargs={"timeout": 15}))
 web3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
 
 if not web3.is_connected():
-    raise Exception("❌ 블록체인 네트워크에 연결할 수 없습니다. RPC_URL을 확인하세요.")
+    raise Exception("블록체인 네트워크에 연결할 수 없습니다. RPC_URL을 확인하세요.")
 
 server_account = web3.eth.account.from_key(PRIVATE_KEY)
-print(f"✅ 서버 지갑 연결 완료: {server_account.address}")
+print(f"서버 지갑 연결 완료: {server_account.address}")
 
 try:
     with open(os.path.join(BASE_DIR, "TicketABI.json"), "r", encoding="utf-8") as f:
         CONTRACT_ABI = json.load(f)
 except FileNotFoundError:
-    raise Exception("❌ TicketABI.json 파일을 찾을 수 없습니다.")
+    raise Exception("TicketABI.json 파일을 찾을 수 없습니다.")
 
 contract = web3.eth.contract(address=web3.to_checksum_address(CONTRACT_ADDRESS), abi=CONTRACT_ABI)
 
@@ -94,7 +91,7 @@ except Exception as exc:
     raise RuntimeError("설정된 컨트랙트와 TicketABI.json이 일치하지 않습니다.") from exc
 if contract_operator.lower() != server_account.address.lower():
     raise RuntimeError("서버 지갑에 컨트랙트 operator 권한이 없습니다.")
-print(f"✅ TicketPro 컨트랙트 연결 완료: {contract.address}")
+print(f"TicketPro 컨트랙트 연결 완료: {contract.address}")
 
 @contextmanager
 def serialized_server_transaction():
@@ -102,9 +99,6 @@ def serialized_server_transaction():
     with process_lock(f"ticketpro-nonce-{server_account.address.lower()}.lock"):
         yield
 
-# =================================================================
-# 2. PostgreSQL(RDS) 연결 확인 및 변환 헬퍼
-# =================================================================
 def get_db_connection():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
@@ -184,9 +178,9 @@ def init_db():
                 if missing_columns:
                     raise Exception(f"admin_logs 필수 컬럼이 없습니다: {', '.join(missing_columns)}")
 
-        print("✅ 데이터베이스(PostgreSQL/RDS) 연결 확인 완료!")
+        print("데이터베이스(PostgreSQL/RDS) 연결 확인 완료!")
     except Exception as e:
-        raise Exception(f"❌ 데이터베이스(PostgreSQL/RDS)에 연결할 수 없습니다: {str(e)}")
+        raise Exception(f"데이터베이스(PostgreSQL/RDS)에 연결할 수 없습니다: {str(e)}")
 
 init_db()
 
@@ -549,7 +543,6 @@ def resolve_user(cursor, username_or_wallet):
 
     raise HTTPException(status_code=404, detail="가입되지 않은 사용자입니다. 먼저 회원가입을 진행해주세요.")
 
-# --- 포트원 V2 액세스 토큰 발급 헬퍼 ---
 def get_portone_v2_access_token():
     try:
         res = requests.post(
@@ -565,7 +558,6 @@ def get_portone_v2_access_token():
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"포트원 V2 통신 오류: {str(e)}")
 
-# --- 포트원 V2 결제 조회 헬퍼 ---
 def get_portone_v2_payment(payment_id: str, allow_not_found: bool = False):
     try:
         access_token = get_portone_v2_access_token()
@@ -583,7 +575,6 @@ def get_portone_v2_payment(payment_id: str, allow_not_found: bool = False):
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"결제 내역을 조회할 수 없습니다: {str(e)}")
 
-# --- 포트원 V2 결제 취소(환불) 헬퍼 ---
 def cancel_portone_v2_payment(payment_id: str, reason: str, amount: int):
     try:
         access_token = get_portone_v2_access_token()
@@ -602,18 +593,17 @@ def cancel_portone_v2_payment(payment_id: str, reason: str, amount: int):
         )
         data = res.json()
         if res.status_code != 200:
-            print(f"🚨 V2 환불 실패 API 응답: {data}")
+            print(f"V2 환불 실패 API 응답: {data}")
             return False
         cancellation_status = (data.get("cancellation") or {}).get("status")
         if cancellation_status != "SUCCEEDED":
-            print(f"⚠️ V2 환불 미완료 상태: {cancellation_status}")
+            print(f"V2 환불 미완료 상태: {cancellation_status}")
             return False
         return True
     except Exception as e:
-        print(f"🚨 V2 환불 요청 중 예외 발생: {str(e)}")
+        print(f"V2 환불 요청 중 예외 발생: {str(e)}")
         return False
 
-# --- 포트원 V1 통합 토큰 발급 헬퍼 (본인인증 전용으로 유지) ---
 def get_portone_v1_access_token():
     try:
         res = requests.post(
@@ -628,9 +618,6 @@ def get_portone_v1_access_token():
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"포트원 통신 오류: {str(e)}")
     
-# =================================================================
-# 3. FastAPI 앱 생성 및 설정
-# =================================================================
 app = FastAPI(title="Polygon Ticket Booking API")
 install_gateway_routes(app, AUTH_GATEWAY)
 
@@ -642,9 +629,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# =================================================================
-# 4. 데이터 모델 (Pydantic)
-# =================================================================
 class SignUpRequest(BaseModel):
     username: str
     password: str
@@ -754,9 +738,6 @@ class SeatUpdateRequest(BaseModel):
     price_amount: int = Field(default=0, ge=0)
     status: str = "available"
 
-# =================================================================
-# 5. API 엔드포인트
-# =================================================================
 def install_api_routes():
     """분리된 API 모듈을 불러와 현재 FastAPI app에 라우트를 등록한다."""
     if __name__ == "__main__":

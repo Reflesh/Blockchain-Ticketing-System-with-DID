@@ -24,7 +24,6 @@ const QR_VALIDITY_SECONDS = 20;
 const CHALLENGE_REFRESH_SECONDS = QR_VALIDITY_SECONDS;
 const restoreSystemBrightness = Brightness.useSystemBrightnessAsync;
 
-// ─── 카운트다운 링 ────────────────────────────────────
 function CountdownRing({
   seconds,
   total,
@@ -77,7 +76,6 @@ function CountdownRing({
   );
 }
 
-// ─── QR 화면 ─────────────────────────────────────────
 export default function QRScreen() {
   const { tokenId, title, venue, date, seatCode, posterColor } =
     useLocalSearchParams<{
@@ -101,7 +99,6 @@ export default function QRScreen() {
   useKeepAwake();
   usePreventScreenCapture();
 
-  // 밝기 최대로 올리고 화면 떠날 때 복원
   useEffect(() => {
     const originalPromise = Brightness.getBrightnessAsync();
     Brightness.setBrightnessAsync(1).catch(() => {});
@@ -246,10 +243,8 @@ export default function QRScreen() {
 
   return (
     <SafeAreaView style={s.safe}>
-      {/* 상단 컬러 스트립 */}
       <View style={[s.topGlow, { backgroundColor: accentColor + '15' }]} />
 
-      {/* 뒤로가기 */}
       <TouchableOpacity style={s.backBtn} onPress={() => router.back()} accessibilityLabel="돌아가기">
         <View style={s.backPill}>
           <Ionicons name="chevron-back" size={16} color="#FFFFFF" />
@@ -257,7 +252,6 @@ export default function QRScreen() {
         </View>
       </TouchableOpacity>
 
-      {/* 이벤트 정보 카드 */}
       <View style={[s.eventCard, { borderLeftColor: accentColor }]}>
         <View style={{ flex: 1 }}>
           <Text style={s.eventTitle} numberOfLines={1}>
@@ -275,7 +269,6 @@ export default function QRScreen() {
         </View>
       </View>
 
-      {/* QR 영역 */}
       <View style={s.qrArea}>
         <Animated.View
           style={[s.qrCard, { transform: [{ scale: pulseAnim }] }]}
@@ -296,14 +289,12 @@ export default function QRScreen() {
           )}
         </Animated.View>
 
-        {/* 카운트다운 */}
         <View style={s.countdown}>
           <CountdownRing seconds={secondsLeft} total={QR_VALIDITY_SECONDS} />
           <Text style={s.countdownLabel}>발급 후 20초 동안 유효합니다</Text>
         </View>
       </View>
 
-      {/* 보안 배지 */}
       <View style={s.secRow}>
         <View style={s.secBadge}>
           <Ionicons name="eye-off-outline" size={12} color="#9CA3AF" />
@@ -345,7 +336,6 @@ const s = StyleSheet.create({
     borderRadius: 20,
   },
   backText: { color: '#FFFFFF', fontSize: 14, fontWeight: '500' },
-  /* 이벤트 카드 */
   eventCard: {
     marginHorizontal: 20,
     marginBottom: 10,
@@ -369,7 +359,6 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   seatBadgeText: { fontSize: 12, fontWeight: '700' },
-  /* QR 영역 */
   qrArea: {
     flex: 1,
     alignItems: 'center',
@@ -393,12 +382,10 @@ const s = StyleSheet.create({
     alignItems: 'center',
   },
   qrPlaceholderText: { color: '#6B7280', fontSize: 13, textAlign: 'center', paddingHorizontal: 16 },
-  /* 카운트다운 */
   countdown: { alignItems: 'center', gap: 6 },
   ringNum: { fontSize: 20, fontWeight: '700', color: '#FFFFFF' },
   ringNumWarn: { color: '#F59E0B' },
   countdownLabel: { fontSize: 11, color: '#9CA3AF' },
-  /* 보안 배지 */
   secRow: {
     flexDirection: 'row',
     alignItems: 'center',

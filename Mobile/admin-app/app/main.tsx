@@ -32,9 +32,6 @@ type ScanResult = {
   seatCode?: string;
 } | null;
 
-// ─────────────────────────────────────────
-// 루트
-// ─────────────────────────────────────────
 export default function App() {
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [adminInfo, setAdminInfo] = useState<AdminInfo | null>(null);
@@ -61,9 +58,6 @@ export default function App() {
   );
 }
 
-// ─────────────────────────────────────────
-// 로그인 화면
-// ─────────────────────────────────────────
 function LoginScreen({
   onLoginSuccess,
 }: {
@@ -156,9 +150,6 @@ function LoginScreen({
   );
 }
 
-// ─────────────────────────────────────────
-// 스캐너 화면
-// ─────────────────────────────────────────
 function ScannerScreen({
   adminToken,
   adminInfo,
@@ -216,7 +207,7 @@ function ScannerScreen({
 
   const handleRescan = () => {
     setResult(null);
-    scanLock.current = false; // 재스캔 시 잠금 해제
+    scanLock.current = false;
   };
 
   if (!permission) {
@@ -262,25 +253,19 @@ function ScannerScreen({
       <View style={[s.overlay, { top: frameTop, right: 0, width: frameLeft, height: FRAME_SIZE }]} />
       <View style={[s.overlay, { top: frameTop + FRAME_SIZE, left: 0, right: 0, bottom: 0 }]} />
 
-      {/* 코너 브라켓 — 좌상 */}
       <View style={[s.ch, { top: frameTop, left: frameLeft }]} />
       <View style={[s.cv, { top: frameTop, left: frameLeft }]} />
-      {/* 코너 브라켓 — 우상 */}
       <View style={[s.ch, { top: frameTop, left: frameLeft + FRAME_SIZE - CORNER }]} />
       <View style={[s.cv, { top: frameTop, left: frameLeft + FRAME_SIZE - CORNER_W }]} />
-      {/* 코너 브라켓 — 좌하 */}
       <View style={[s.ch, { top: frameTop + FRAME_SIZE - CORNER_W, left: frameLeft }]} />
       <View style={[s.cv, { top: frameTop + FRAME_SIZE - CORNER, left: frameLeft }]} />
-      {/* 코너 브라켓 — 우하 */}
       <View style={[s.ch, { top: frameTop + FRAME_SIZE - CORNER_W, left: frameLeft + FRAME_SIZE - CORNER }]} />
       <View style={[s.cv, { top: frameTop + FRAME_SIZE - CORNER, left: frameLeft + FRAME_SIZE - CORNER_W }]} />
 
-      {/* 힌트 */}
       <View style={[s.hintBox, { top: frameTop + FRAME_SIZE + 24 }]}>
         <Text style={s.hintText}>QR 코드를 사각형 안에 맞춰주세요</Text>
       </View>
 
-      {/* 상단 바 */}
       <View style={[s.topBar, { paddingTop: insets.top + 8 }]}>
         <View style={s.topBarBadge}>
           <Text style={s.topBarBadgeText}>
@@ -298,9 +283,6 @@ function ScannerScreen({
   );
 }
 
-// ─────────────────────────────────────────
-// 결과 화면
-// ─────────────────────────────────────────
 function ResultScreen({
   result,
   adminInfo,
@@ -357,9 +339,6 @@ function ResultScreen({
   );
 }
 
-// ─────────────────────────────────────────
-// 스타일
-// ─────────────────────────────────────────
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#0A0A14' },
   center: { justifyContent: 'center', alignItems: 'center', padding: 24, gap: 16 },
@@ -451,7 +430,7 @@ const s = StyleSheet.create({
   permText: { fontSize: 16, color: '#FFFFFF', textAlign: 'center', lineHeight: 24 },
   permBtn: { backgroundColor: '#E11D48', paddingHorizontal: 24, paddingVertical: 14, borderRadius: 14 },
   permBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
-  // ⚠️ 개발용 스타일 — 배포 전 제거할 것
+  // 개발용 스타일. 배포 전 제거 필요
   testBtnWrap: { position: 'absolute', left: 20, right: 20, gap: 8 },
   testBtnPass: {
     backgroundColor: 'rgba(34,197,94,0.85)',

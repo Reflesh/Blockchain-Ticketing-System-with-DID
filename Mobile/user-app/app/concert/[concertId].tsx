@@ -38,7 +38,6 @@ function shortAddr(addr: string) {
   return `${addr.slice(0, 6)}···${addr.slice(-4)}`;
 }
 
-// ─── 기대평 포스트 카드
 function PostCard({ post }: { post: Post }) {
   return (
     <View style={pc.card}>
@@ -66,7 +65,6 @@ const pc = StyleSheet.create({
   content: { fontSize: 14, color: '#D1D5DB', lineHeight: 21 },
 });
 
-// ─── Q&A 질문 카드 (답변 포함)
 function QnaCard({
   qna,
   accent,
@@ -82,7 +80,6 @@ function QnaCard({
 }) {
   return (
     <View style={qc.wrap}>
-      {/* 질문 */}
       <View style={qc.qCard}>
         <View style={qc.topRow}>
           <View style={qc.qBadge}>
@@ -102,7 +99,6 @@ function QnaCard({
         </TouchableOpacity>
       </View>
 
-      {/* 답변 목록 */}
       {qna.replies.map((reply) => (
         <View key={reply.id} style={qc.replyIndent}>
           <View style={[qc.replyCard, reply.isOfficial ? qc.replyCardOfficial : qc.replyCardNormal]}>
@@ -194,7 +190,6 @@ const qc = StyleSheet.create({
   aBadgeText: { fontSize: 11, fontWeight: '700', color: '#6B7280' },
 });
 
-// ─── 글쓰기 모달
 function WriteModal({
   visible,
   type,
@@ -306,7 +301,6 @@ const wm = StyleSheet.create({
   submitText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
 });
 
-// ─── 메인 화면
 export default function ConcertDetailScreen() {
   const { concertId } = useLocalSearchParams<{ concertId: string }>();
   const { address, accessToken } = useWallet();
@@ -497,7 +491,6 @@ export default function ConcertDetailScreen() {
 
   return (
     <View style={s.root}>
-      {/* ── Poster header ── */}
       <View style={[s.posterArea, { backgroundColor: concert.posterColor }]}>
         <View style={[s.posterGlow, { backgroundColor: accent + '30' }]} />
         <Text style={[s.posterBgLetter, { color: accent + '16' }]}>{concert.title[0]}</Text>
@@ -523,7 +516,6 @@ export default function ConcertDetailScreen() {
         </View>
       </View>
 
-      {/* ── Info row ── */}
       <View style={s.infoRow}>
         <View style={s.infoCard}>
           <Ionicons name="calendar-outline" size={15} color={accent} />
@@ -544,7 +536,6 @@ export default function ConcertDetailScreen() {
         </View>
       </View>
 
-      {/* ── Tab bar ── */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.tabBar} contentContainerStyle={s.tabBarContent}>
         {TABS.map((tab, i) => (
           <TouchableOpacity key={tab} style={s.tab} onPress={() => setActiveTab(i)}>
@@ -554,12 +545,10 @@ export default function ConcertDetailScreen() {
         ))}
       </ScrollView>
 
-      {/* ── Tab content ── */}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 110 }}>
         {(activeTab === 1 || activeTab === 2) && communityLoading && <ActivityIndicator style={{ marginTop: 20 }} color={accent} />}
         {(activeTab === 1 || activeTab === 2) && !!communityError && <View style={s.tabContent}><Text style={s.emptySub}>{communityError}</Text><TouchableOpacity onPress={() => void loadCommunity(activeTab === 1 ? 'review' : 'qna')}><Text style={{ color: accent }}>다시 불러오기</Text></TouchableOpacity></View>}
 
-        {/* 상세정보 */}
         {activeTab === 0 && (
           <View style={s.tabContent}>
             {concert.description !== '' && (
@@ -577,7 +566,6 @@ export default function ConcertDetailScreen() {
           </View>
         )}
 
-        {/* 기대평 */}
         {activeTab === 1 && (
           <View style={s.tabContent}>
             <TouchableOpacity
@@ -601,7 +589,6 @@ export default function ConcertDetailScreen() {
           </View>
         )}
 
-        {/* Q&A */}
         {activeTab === 2 && (
           <View style={s.tabContent}>
             <TouchableOpacity
@@ -625,7 +612,6 @@ export default function ConcertDetailScreen() {
           </View>
         )}
 
-        {/* 공연장정보 */}
         {activeTab === 3 && (
           <View style={s.tabContent}>
             <View style={s.card}>
@@ -638,7 +624,6 @@ export default function ConcertDetailScreen() {
           </View>
         )}
 
-        {/* 예매유의사항 */}
         {activeTab === 4 && (
           <View style={s.tabContent}>
             <View style={s.card}>
@@ -661,7 +646,6 @@ export default function ConcertDetailScreen() {
         )}
       </ScrollView>
 
-      {/* ── 웹 예매 안내 CTA ── */}
       <SafeAreaView edges={['bottom']} style={s.ctaWrap}>
         <View style={s.ctaRow}>
         <TouchableOpacity
@@ -685,7 +669,6 @@ export default function ConcertDetailScreen() {
         </View>
       </SafeAreaView>
 
-      {/* ── 글쓰기 모달 ── */}
       <WriteModal
         visible={modalType !== null}
         type={modalType}
@@ -703,7 +686,6 @@ const s = StyleSheet.create({
   loadingState: { flex: 1, backgroundColor: '#0A0A14', justifyContent: 'center', alignItems: 'center', gap: 12 },
   loadingText: { fontSize: 14, color: '#9CA3AF' },
   errorBack: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 4 },
-  /* Poster */
   posterArea: { height: 280, justifyContent: 'flex-end', overflow: 'hidden' },
   posterImage: { ...StyleSheet.absoluteFillObject },
   posterGlow: { position: 'absolute', top: -80, right: -80, width: 280, height: 280, borderRadius: 140 },
@@ -719,19 +701,16 @@ const s = StyleSheet.create({
   genreBadgeText: { fontSize: 11, fontWeight: '700' },
   posterTitle: { fontSize: 26, fontWeight: '800', color: '#FFFFFF', lineHeight: 32 },
   posterTime: { fontSize: 14, color: 'rgba(255,255,255,0.5)' },
-  /* Info row */
   infoRow: { flexDirection: 'row', backgroundColor: '#13131F', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
   infoCard: { flex: 1, alignItems: 'center', padding: 14, gap: 4 },
   infoSep: { width: 1, backgroundColor: 'rgba(255,255,255,0.05)', marginVertical: 12 },
   infoLabel: { fontSize: 10, color: '#9CA3AF', fontWeight: '600', marginTop: 2 },
   infoValue: { fontSize: 11, color: '#D1D5DB', fontWeight: '500', textAlign: 'center', lineHeight: 16 },
-  /* Tab bar */
   tabBar: { backgroundColor: '#13131F', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)', maxHeight: 46 },
   tabBarContent: { paddingHorizontal: 12 },
   tab: { paddingHorizontal: 14, paddingVertical: 14, alignItems: 'center', position: 'relative' },
   tabText: { fontSize: 13, color: '#9CA3AF', fontWeight: '600' },
   tabUnderline: { position: 'absolute', bottom: 0, left: 8, right: 8, height: 2, borderRadius: 1 },
-  /* Content */
   tabContent: { padding: 20, gap: 12 },
   card: { backgroundColor: '#13131F', borderRadius: 16, padding: 18, gap: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.05)' },
   cardTitle: { fontSize: 14, fontWeight: '700', color: '#FFFFFF', marginBottom: 4 },
@@ -742,17 +721,14 @@ const s = StyleSheet.create({
   bulletRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
   bulletDot: { fontSize: 14, lineHeight: 22, fontWeight: '700' },
   bulletText: { flex: 1, fontSize: 13, color: '#9CA3AF', lineHeight: 22 },
-  /* Write button */
   writeBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     paddingVertical: 13, borderRadius: 14, borderWidth: 1,
   },
   writeBtnText: { fontSize: 14, fontWeight: '600' },
-  /* Empty */
   emptyState: { alignItems: 'center', paddingVertical: 64, gap: 12 },
   emptyTitle: { fontSize: 15, color: '#9CA3AF', fontWeight: '600' },
   emptySub: { fontSize: 13, color: '#1F1F30' },
-  /* CTA */
   ctaWrap: { backgroundColor: '#0A0A14', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', paddingHorizontal: 20, paddingTop: 12 },
   ctaRow: { flexDirection: 'row', gap: 10 },
   wishBtn: { width: 70, alignItems: 'center', justifyContent: 'center', gap: 2, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: '#13131F' },

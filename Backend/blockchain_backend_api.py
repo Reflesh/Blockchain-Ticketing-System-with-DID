@@ -68,7 +68,7 @@ async def login_api(request: LoginRequest):
                 result = cursor.fetchone()
 
         if result:
-            print(f"🔓 로그인 성공: {request.username}")
+            print(f"로그인 성공: {request.username}")
             return {
                 "status": "success",
                 "message": "로그인에 성공했습니다.",
@@ -105,7 +105,7 @@ async def signup_api(request: SignUpRequest):
                 )
             conn.commit()
 
-        print(f"🎉 신규 가입: {request.username} (지갑: {new_wallet_address})")
+        print(f"신규 가입: {request.username} (지갑: {new_wallet_address})")
         return {
             "status": "success",
             "message": "회원가입 완료 및 지갑이 안전하게 생성되었습니다.",
@@ -256,7 +256,7 @@ async def verify_user_api(request: VerifyRequest):
                 )
             conn.commit()
 
-        print(f"✅ 포트원 본인인증 완료: 이름={real_name}, CI 저장 완료")
+        print(f"포트원 본인인증 완료: 이름={real_name}, CI 저장 완료")
         return {
             "status": "success",
             "message": "인증 정보가 확인되었습니다.",
@@ -302,7 +302,6 @@ async def user_bookings_api(wallet_address: str, session_wallet=Depends(require_
                                 )
                                 ORDER BY bi.seat_code
                             ) FILTER (WHERE bi.id IS NOT NULL AND (
-                                -- 💡 양도받은 사람은 자신이 소유한 좌석만 배열에 담겨서 보입니다.
                                 LOWER(b.buyer_wallet_address) = LOWER(%s) OR LOWER(bi.owner_wallet_address) = LOWER(%s)
                             )),
                             '[]'::json
@@ -314,7 +313,6 @@ async def user_bookings_api(wallet_address: str, session_wallet=Depends(require_
                     LEFT JOIN blockchain_transactions bt ON bt.booking_id = b.id AND bt.tx_type = 'ticket_purchase'
                     WHERE b.booking_status != 'failed'
                       AND (
-                          -- 💡 핵심: 조회하는 사람이 '원래 구매자'이거나, '티켓을 양도받은 소유자'일 경우 조회 허용
                           LOWER(b.buyer_wallet_address) = LOWER(%s)
                           OR b.id IN (
                               SELECT booking_id FROM booking_items WHERE LOWER(owner_wallet_address) = LOWER(%s)
@@ -584,7 +582,7 @@ def expire_checkout_holds(limit=200):
                     released += 1
         except HTTPException as exc:
             # 결제사 조회가 불확실하면 좌석을 다른 사용자에게 넘기지 않고 다음 주기에 재시도한다.
-            print(f"⚠️ 만료 선점 결제 상태 확인 보류 ({payment_id}): {exc.status_code}")
+            print(f"만료 선점 결제 상태 확인 보류 ({payment_id}): {exc.status_code}")
     return released
 
 
@@ -788,7 +786,7 @@ async def buy_tickets_api(request: TicketRequest, session_wallet=Depends(require
         refund_succeeded = None
         if trigger_refund and payment_confirmed and paid_amount > 0 and request.payment_id and not refund_attempted:
             refund_attempted = True
-            print(f"🔄 블록체인 실패. 자동 환불 시도: {request.payment_id}")
+            print(f"블록체인 실패. 자동 환불 시도: {request.payment_id}")
             refund_succeeded = cancel_portone_v2_payment(request.payment_id, f"발급 실패: {reason}", paid_amount)
         if not booking_id and not payment_confirmed:
             return refund_succeeded
@@ -826,7 +824,7 @@ async def buy_tickets_api(request: TicketRequest, session_wallet=Depends(require
                         )
                 conn.commit()
         except Exception as update_error:
-            print(f"🚨 실패 상태 기록 오류: {update_error}")
+            print(f"실패 상태 기록 오류: {update_error}")
         return refund_succeeded
 
     def mark_booking_chain_pending(reason):
@@ -850,10 +848,9 @@ async def buy_tickets_api(request: TicketRequest, session_wallet=Depends(require
                         )
                 conn.commit()
         except Exception as update_error:
-            print(f"🚨 블록체인 대기 상태 기록 오류: {update_error}")
+            print(f"블록체인 대기 상태 기록 오류: {update_error}")
 
     try:
-        # 1. 기본 입력값 검증 및 DID 서명 검증
         _validate_purchase_request(request, session_wallet)
         buyer_address = request.wallet_address
 
@@ -863,7 +860,7 @@ async def buy_tickets_api(request: TicketRequest, session_wallet=Depends(require
                 if cursor.fetchone():
                     raise HTTPException(status_code=409, detail="이미 처리된 결제 ID입니다.")
 
-        # 2. 선점 행을 잠근 상태에서 결제 검증 후 DB 기록을 확정한다.
+        # 선점 행을 잠근 상태에서 결제 검증 후 DB 기록을 확정한다.
         booking_no = f"BK-{uuid.uuid4().hex[:12].upper()}"
         with get_db_connection() as conn:
             with conn.cursor() as cursor:
@@ -972,8 +969,7 @@ async def buy_tickets_api(request: TicketRequest, session_wallet=Depends(require
                 )
             conn.commit()
 
-        # 4. 블록체인에 다중 민팅 요청 (가스 대납)
-        print(f"🚀 [{buyer_address}] 스마트 컨트랙트 일괄 민팅 요청 중...")
+        print(f"[{buyer_address}] 스마트 컨트랙트 일괄 민팅 요청 중...")
         mint_call = contract.functions.buyTicketsFor(
             web3.to_checksum_address(buyer_address),
             request.event_id,
@@ -1026,7 +1022,6 @@ async def buy_tickets_api(request: TicketRequest, session_wallet=Depends(require
             chain_failure_confirmed = True
             raise Exception("블록체인 스마트 컨트랙트 실행 중 Revert 되었습니다.")
 
-        # 5. 발급된 토큰 ID 파싱 및 DB 기록
         transfer_events = contract.events.Transfer().process_receipt(tx_receipt)
         zero_address = "0x0000000000000000000000000000000000000000"
         minted_token_ids = sorted(int(evt["args"]["tokenId"]) for evt in transfer_events if evt["args"]["from"] == zero_address)
@@ -1264,7 +1259,7 @@ async def transfer_ticket_api(request: TransferRequest, session_wallet=Depends(r
     except HTTPException:
         raise
     except Exception as e:
-        print(f"🚨 티켓 양도 중 오류 발생: {str(e)}")
+        print(f"티켓 양도 중 오류 발생: {str(e)}")
         if tx_submission_attempted and not receipt_confirmed:
             raise HTTPException(status_code=503, detail=f"양도 트랜잭션 제출 후 확인이 필요합니다: {tx_hash_hex}")
         if tx_hash_hex and receipt_confirmed:
@@ -1467,7 +1462,7 @@ def reconcile_pending_blockchain_transactions(limit=50):
         except TransactionNotFound:
             continue
         except Exception as exc:
-            print(f"⚠️ 보류 트랜잭션 영수증 조회 실패 ({tx_row['tx_hash']}): {type(exc).__name__}")
+            print(f"보류 트랜잭션 영수증 조회 실패 ({tx_row['tx_hash']}): {type(exc).__name__}")
             continue
         try:
             if receipt.status != 1:
@@ -1478,7 +1473,7 @@ def reconcile_pending_blockchain_transactions(limit=50):
                 changed = _reconcile_confirmed_transfer(tx_row, receipt)
             reconciled += int(bool(changed))
         except Exception as exc:
-            print(f"⚠️ 보류 트랜잭션 DB 반영 실패 ({tx_row['tx_hash']}): {type(exc).__name__}")
+            print(f"보류 트랜잭션 DB 반영 실패 ({tx_row['tx_hash']}): {type(exc).__name__}")
     return {"checked": len(pending_rows), "reconciled": reconciled}
 
 
@@ -1488,9 +1483,9 @@ async def _pending_transaction_reconciliation_worker():
         try:
             result = await asyncio.to_thread(reconcile_pending_blockchain_transactions)
             if result["reconciled"]:
-                print(f"✅ 보류 블록체인 트랜잭션 {result['reconciled']}건 반영 완료")
+                print(f"보류 블록체인 트랜잭션 {result['reconciled']}건 반영 완료")
         except Exception as exc:
-            print(f"⚠️ 보류 트랜잭션 자동 확인 실패: {type(exc).__name__}")
+            print(f"보류 트랜잭션 자동 확인 실패: {type(exc).__name__}")
         await asyncio.sleep(30)
 
 
@@ -1518,9 +1513,9 @@ async def _checkout_hold_cleanup_worker():
         try:
             expired_count = await asyncio.to_thread(expire_checkout_holds)
             if expired_count:
-                print(f"✅ 만료된 좌석 선점 {expired_count}건 반환 완료")
+                print(f"만료된 좌석 선점 {expired_count}건 반환 완료")
         except Exception as exc:
-            print(f"⚠️ 만료 좌석 선점 정리 실패: {type(exc).__name__}")
+            print(f"만료 좌석 선점 정리 실패: {type(exc).__name__}")
         await asyncio.sleep(15)
 
 
@@ -1547,9 +1542,6 @@ async def reconcile_blockchain_transactions_api(admin=Depends(require_admin)):
     result = await asyncio.to_thread(reconcile_pending_blockchain_transactions)
     return {"status": "success", "data": result}
 
-# =================================================================
-# 관리자(Admin) API 로직 모음
-# =================================================================
 @app.post("/api/admin/login", summary="관리자 로그인")
 async def admin_login_api(request: AdminLoginRequest, http_request: Request):
     try:
@@ -1739,7 +1731,6 @@ async def update_event_api(event_id: int, request: EventUpdateRequest, http_requ
             with conn.cursor() as cursor:
                 before_event = get_required_event_snapshot(cursor, event_id)
 
-                # 1. events 테이블 업데이트
                 cursor.execute(
                     """
                     UPDATE events
@@ -1749,7 +1740,6 @@ async def update_event_api(event_id: int, request: EventUpdateRequest, http_requ
                     (request.name, request.location, price_amount, price_display, request.status, event_id)
                 )
 
-                # 2. seats 테이블 업데이트
                 cursor.execute(
                     """
                     UPDATE seats

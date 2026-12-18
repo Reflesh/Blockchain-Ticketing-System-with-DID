@@ -26,7 +26,6 @@ const DRAWER_WIDTH = SCREEN_W * 0.76;
 const CARD_W = SCREEN_W - 48;
 const CARD_GAP = 12;
 
-// ─── Small card (section list) ───────────────────────────
 function SmallCard({ item }: { item: Concert }) {
   return (
     <TouchableOpacity
@@ -54,7 +53,6 @@ function SmallCard({ item }: { item: Concert }) {
   );
 }
 
-// ─── List card (전체보기 / 검색 결과) ────────────────────
 function ListCard({ item }: { item: Concert }) {
   return (
     <TouchableOpacity
@@ -90,7 +88,6 @@ function ListCard({ item }: { item: Concert }) {
   );
 }
 
-// ─── Home screen ─────────────────────────────────────────
 export default function HomeScreen() {
   const { address, accessToken, logout, isRestoring } = useWallet();
   const shortAddr = address ? `${address.slice(0, 6)}···${address.slice(-4)}` : null;
@@ -106,11 +103,9 @@ export default function HomeScreen() {
   const carouselRef = useRef<FlatList>(null);
   const isUserScrolling = useRef(false);
 
-  // 전체보기 모달
   const [showAllModal, setShowAllModal] = useState(false);
   const [allModalCategory, setAllModalCategory] = useState('전체');
 
-  // 검색 모달
   const [showSearch, setShowSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -224,7 +219,6 @@ export default function HomeScreen() {
   return (
     <View style={s.root} {...panResponder.panHandlers}>
       <SafeAreaView style={{ flex: 1 }} edges={['top']}>
-        {/* ── Header ── */}
         <View style={s.header}>
           <TouchableOpacity onPress={openDrawer} style={s.iconBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Ionicons name="menu" size={26} color="#FFFFFF" />
@@ -268,7 +262,6 @@ export default function HomeScreen() {
           )}
           {!loading && loadError === '' && concerts.length > 0 && (
             <>
-          {/* ── Carousel ── */}
           <View style={{ marginTop: 14 }}>
             <FlatList
               ref={carouselRef}
@@ -329,7 +322,6 @@ export default function HomeScreen() {
             </View>
           </View>
 
-          {/* ── Category chips ── */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.catRow}>
             {CATEGORIES.map((cat) => (
               <TouchableOpacity
@@ -342,7 +334,6 @@ export default function HomeScreen() {
             ))}
           </ScrollView>
 
-          {/* ── 지금 주목받는 공연 ── */}
           <View style={s.section}>
             <View style={s.sectionHeader}>
               <Text style={s.sectionTitle}>지금 주목받는 공연</Text>
@@ -359,7 +350,6 @@ export default function HomeScreen() {
             )}
           </View>
 
-          {/* ── 이번 주 인기 ── */}
           <View style={[s.section, { marginBottom: 48 }]}>
             <View style={s.sectionHeader}>
               <Text style={s.sectionTitle}>이번 주 인기</Text>
@@ -382,7 +372,6 @@ export default function HomeScreen() {
         </ScrollView>
       </SafeAreaView>
 
-      {/* ── Backdrop ── */}
       <Animated.View
         style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.55)', opacity: backdropOpacity }]}
         pointerEvents={drawerOpen ? 'auto' : 'none'}
@@ -390,7 +379,6 @@ export default function HomeScreen() {
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} onPress={closeDrawer} />
       </Animated.View>
 
-      {/* ── Drawer panel ── */}
       <Animated.View
         style={[s.drawer, { transform: [{ translateX: drawerX }] }]}
         pointerEvents={drawerOpen ? 'auto' : 'none'}
@@ -462,7 +450,6 @@ export default function HomeScreen() {
         </SafeAreaView>
       </Animated.View>
 
-      {/* ── 전체보기 모달 ── */}
       <Modal visible={showAllModal} animationType="slide" onRequestClose={() => setShowAllModal(false)}>
         <View style={s.modalRoot}>
           <SafeAreaView style={{ flex: 1 }} edges={['top']}>
@@ -486,7 +473,6 @@ export default function HomeScreen() {
         </View>
       </Modal>
 
-      {/* ── 검색 모달 ── */}
       <Modal visible={showSearch} animationType="slide" onRequestClose={() => setShowSearch(false)}>
         <View style={s.modalRoot}>
           <SafeAreaView style={{ flex: 1 }} edges={['top']}>

@@ -303,9 +303,6 @@ def install_internal_auth_routes(app: FastAPI, connection_factory) -> None:
                 detail="인증 저장소를 이용할 수 없습니다.",
             ) from None
 
-# ──────────────────────────────────────────────
-# 1. 환경 변수 로드 및 Web3 설정
-# ──────────────────────────────────────────────
 RPC_URL = os.getenv("RPC_URL", "https://polygon-rpc.com")
 DID_CHAIN_ID = int(os.getenv("DID_CHAIN_ID", "137"))
 w3 = Web3(Web3.HTTPProvider(RPC_URL))
@@ -313,7 +310,7 @@ w3.middleware_onion.inject(ExtraDataToPOAMiddleware, layer=0)
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
-    raise RuntimeError("❌ .env에 DATABASE_URL(PostgreSQL 주소)이 없습니다.")
+    raise RuntimeError(".env에 DATABASE_URL(PostgreSQL 주소)이 없습니다.")
 
 DID_CONTRACT_ADDRESS = os.getenv("DID_CONTRACT_ADDRESS")
 DID_CONTRACT_ABI = None
@@ -321,18 +318,18 @@ try:
     with open(os.path.join(BASE_DIR, "DID_ABI.json"), "r", encoding="utf-8") as f:
         DID_CONTRACT_ABI = json.load(f)
 except FileNotFoundError:
-    print("⚠️ DID_ABI.json 파일을 찾을 수 없습니다. 파일명과 위치를 확인해 주세요.")
+    print("DID_ABI.json 파일을 찾을 수 없습니다. 파일명과 위치를 확인해 주세요.")
 
 if DID_CONTRACT_ADDRESS and DID_CONTRACT_ABI:
     did_registry_contract = w3.eth.contract(address=w3.to_checksum_address(DID_CONTRACT_ADDRESS), abi=DID_CONTRACT_ABI)
-    print(f"✅ DID Web3 연결 완료 / Contract: {DID_CONTRACT_ADDRESS}")
+    print(f"DID Web3 연결 완료 / Contract: {DID_CONTRACT_ADDRESS}")
 else:
     did_registry_contract = None
-    print("⚠️ 컨트랙트 주소 또는 ABI가 없어 온체인 기록이 생략됩니다.")
+    print("컨트랙트 주소 또는 ABI가 없어 온체인 기록이 생략됩니다.")
 
 CI_SALT = os.getenv("CI_SALT")
 if not CI_SALT:
-    raise RuntimeError("❌ .env에 CI_SALT가 없습니다.")
+    raise RuntimeError(".env에 CI_SALT가 없습니다.")
 
 ISSUER_KEY = os.getenv("ISSUER_PRIVATE_KEY")
 ENV = os.getenv("ENV", "development").strip().lower()
@@ -347,10 +344,10 @@ SYNC_MAIN_USERS = env_bool("SYNC_MAIN_USERS", ENV == "production")
 
 if not ISSUER_KEY:
     if ENV == "production":
-        raise RuntimeError("❌ 운영 환경에서는 ISSUER_PRIVATE_KEY가 반드시 .env에 고정되어야 합니다.")
+        raise RuntimeError("운영 환경에서는 ISSUER_PRIVATE_KEY가 반드시 .env에 고정되어야 합니다.")
     issuer_account = Account.create()
     ISSUER_KEY = issuer_account.key.hex()
-    print("⚠️ 개발 환경: 프로세스 수명 동안 사용할 임시 Issuer 키를 생성했습니다.")
+    print("개발 환경: 프로세스 수명 동안 사용할 임시 Issuer 키를 생성했습니다.")
 else:
     issuer_account = Account.from_key(ISSUER_KEY)
 
@@ -398,9 +395,6 @@ if ENV == "production":
     if not os.getenv("GMAIL_ID") or not os.getenv("GMAIL_APP_PASSWORD"):
         raise RuntimeError("운영 환경에서는 Gmail 인증 메일 설정이 반드시 필요합니다.")
 
-# ──────────────────────────────────────────────
-# 2. 세션 및 보안 설정 상수
-# ──────────────────────────────────────────────
 SESSION_TTL  = 180   # 인증번호 유효시간 (초) - 3분
 COOLDOWN_TTL = 30    # 재요청 쿨다운 (초) - 30초
 MAX_ATTEMPTS = 5     # 최대 인증 시도 가능 횟수
@@ -411,9 +405,6 @@ LOGIN_SESSION_TTL = int(os.getenv("LOGIN_SESSION_TTL_SECONDS", "3600"))
 MOBILE_PAIRING_TTL = int(os.getenv("MOBILE_PAIRING_TTL_SECONDS", "120"))
 MOBILE_CREDENTIAL_TTL = int(os.getenv("MOBILE_CREDENTIAL_TTL_SECONDS", str(365 * 24 * 60 * 60)))
 
-# ──────────────────────────────────────────────
-# 3. PostgreSQL DB 초기화 및 헬퍼
-# ──────────────────────────────────────────────
 def get_db_connection():
     return psycopg.connect(DATABASE_URL, row_factory=dict_row)
 
@@ -579,7 +570,7 @@ def init_db():
                             + ", ".join(missing_columns)
                         )
             conn.commit()
-        print("✅ DID 레지스트리 PostgreSQL DB 초기화 완료")
+        print("DID 레지스트리 PostgreSQL DB 초기화 완료")
     except Exception as e:
         if ENV == "production":
             raise RuntimeError("운영 데이터베이스 초기화에 실패했습니다.") from e
@@ -913,9 +904,6 @@ def _record_login_audit(wallet_address: Optional[str], action: str, success: boo
             )
         conn.commit()
 
-# ──────────────────────────────────────────────
-# 4. 암호학 및 온체인 트랜잭션 헬퍼
-# ──────────────────────────────────────────────
 def _get_payload_hash(payload_dict: dict) -> bytes:
     payload_str = json.dumps(payload_dict, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(payload_str.encode("utf-8")).digest()
@@ -953,17 +941,14 @@ def _send_did_onchain_transaction(contract_function):
         if raw_transaction is None:
             raw_transaction = signed_tx.rawTransaction
         tx_hash = w3.eth.send_raw_transaction(raw_transaction)
-        print(f"🚀 온체인 기록 전송 완료 (Background): {tx_hash.hex()}")
+        print(f"온체인 기록 전송 완료 (Background): {tx_hash.hex()}")
         
         receipt = w3.eth.wait_for_transaction_receipt(tx_hash)
         if receipt.status != 1:
-            print("❌ 트랜잭션이 Revert 되었습니다.")
+            print("트랜잭션이 Revert 되었습니다.")
     except Exception as e:
-        print(f"❌ 온체인 트랜잭션 에러 (Background): {e}")
+        print(f"온체인 트랜잭션 에러 (Background): {e}")
 
-# ──────────────────────────────────────────────
-# 5. DID Document 빌더
-# ──────────────────────────────────────────────
 def _build_did_document(address: str) -> dict:
     did    = f"did:pknu:{address}"
     key_id = f"{did}#keys-1"
@@ -983,9 +968,6 @@ def _build_did_document(address: str) -> dict:
         "assertionMethod": [key_id],
     }
 
-# ──────────────────────────────────────────────
-# 6. FastAPI 앱 및 라우터 설정
-# ──────────────────────────────────────────────
 ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
@@ -1512,9 +1494,6 @@ async def complete_mobile_pairing(request: MobilePairingCompleteRequest):
         "jwks_uri": f"{OID4VCI_ISSUER_BASE_URL}/.well-known/jwks.json",
     }
 
-# ──────────────────────────────────────────────
-# 7. API 엔드포인트
-# ──────────────────────────────────────────────
 @app.post(
     "/api/oid4vci/credential-offers",
     summary="OpenID4VCI Credential Offer 생성",
@@ -2283,7 +2262,6 @@ async def request_email_auth(request: EmailRequest):
 
     remaining = is_on_cooldown(email)
     if remaining > 0:
-        # 💡 메시지 개선: 잠금(10분)과 스팸방지(30초)를 아우르는 친절한 안내
         raise HTTPException(status_code=429, detail=f"요청이 제한되었습니다. {remaining}초 후에 다시 시도해주세요.")
 
     verification_code = str(secrets.randbelow(900000) + 100000)
@@ -2331,7 +2309,6 @@ async def verify_email_auth(request: VerifyRequest, background_tasks: Background
     if not session:
         raise HTTPException(status_code=400, detail="인증 요청 내역이 없거나 만료되었습니다.")
 
-    # 💡 이미 잠긴(LOCKED) 상태인지 체크하여 검증 자체를 차단
     if session['code'] == 'LOCKED':
         remaining = max(0, int(session['cooldown_until'] - time.time()))
         raise HTTPException(status_code=403, detail=f"인증이 차단된 상태입니다. {remaining}초 후에 새 인증번호를 발급받아주세요.")
@@ -2339,12 +2316,10 @@ async def verify_email_auth(request: VerifyRequest, background_tasks: Background
     if not secrets.compare_digest(session['code'], request.code.strip()):
         attempts = increment_attempts(email)
         
-        # 💡 5회 실패 시 삭제 대신 10분 잠금 처리 로직 적용
         if attempts >= MAX_ATTEMPTS:
             lock_time = time.time() + LOCKOUT_TTL
             with get_db_connection() as conn:
                 with conn.cursor() as cur:
-                    # 코드를 'LOCKED'로 바꾸고, 쿨다운과 만료시간을 모두 10분 뒤로 설정
                     cur.execute("""
                         UPDATE auth_sessions 
                         SET code = 'LOCKED', cooldown_until = %s, expires_at = %s 
@@ -2359,7 +2334,6 @@ async def verify_email_auth(request: VerifyRequest, background_tasks: Background
     ci_hash = hashlib.sha256(f"{email}_{CI_SALT}".encode()).hexdigest()
 
     try:
-        # DB 작업
         with get_db_connection() as conn:
             with conn.cursor() as cur:
                 cur.execute("SELECT ci_hash FROM issued_vcs WHERE wallet_address = %s AND ci_hash != %s", (request.wallet_address, ci_hash))
@@ -2411,7 +2385,6 @@ async def verify_email_auth(request: VerifyRequest, background_tasks: Background
             
         delete_session(email)
 
-        # 신규 온체인 기록을 BackgroundTask로 전송
         if did_registry_contract:
             expires_timestamp = int((now + timedelta(days=365)).timestamp())
             holder_checksum = w3.to_checksum_address(request.wallet_address)
@@ -2420,7 +2393,6 @@ async def verify_email_auth(request: VerifyRequest, background_tasks: Background
                 did_registry_contract.functions.issueCredential(holder_checksum, expires_timestamp)
             )
 
-        # VC 생성
         subject_did = f"did:pknu:{request.wallet_address}"
         vc_payload = {
             "@context": ["https://www.w3.org/2018/credentials/v1", "https://w3id.org/security/suites/secp256k1recovery-2020/v2"],

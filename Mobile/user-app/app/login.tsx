@@ -81,7 +81,6 @@ export default function LoginScreen() {
           </View>
 
           <Animated.View style={[s.card, { transform: [{ translateX: shakeAnim }] }]}>
-            {/* Step 1 */}
             <View style={s.stepHeader}>
               <View style={[s.stepBadge, step1Done && s.stepBadgeDone]}>
                 {step1Done
@@ -104,7 +103,6 @@ export default function LoginScreen() {
               {keystoreJson && <Ionicons name="checkmark-circle" size={20} color="#E11D48" />}
             </TouchableOpacity>
 
-            {/* Step 2 */}
             <View style={[s.stepHeader, { marginTop: 24 }]}>
               <View style={[s.stepBadge, step2Done && s.stepBadgeDone]}>
                 {step2Done
